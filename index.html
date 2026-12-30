@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estimation King — 物理估算王</title>
+<meta name="description" content="Guess wild physics quantities, explain your reasoning, and let the AI judge score your order of magnitude. Powered by Pollinations.">
+<style>
+:root{--bg:#0b1020;--bg2:#14102b;--card:#1a1f3d;--card2:#232a52;--line:rgba(170,170,255,.2);--text:#f2f3ff;--muted:#adb4dd;--accent:#ffb35c;--accent2:#ff5e8a;--good:#3ddc97;--warn:#ffc857;--radius:18px;--shadow:0 18px 50px rgba(0,0,0,.45)}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,rgba(255,94,138,.26),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(255,179,92,.22),transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2))}
+a{color:var(--accent)}.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 14px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:26px}
+h1{font-size:26px;margin:0}h1 .zh{color:var(--muted);font-size:18px;margin-left:8px}.tagline{color:var(--muted);margin:3px 0 0;font-size:14px}.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff}.btn.ghost{background:transparent}
+.status{font-size:13px;color:var(--muted);display:flex;gap:7px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}.dot.on{background:var(--good)}
+main{display:grid;grid-template-columns:360px 1fr;gap:18px;margin-top:20px;align-items:start}.panel{background:rgba(26,31,61,.85);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.side{padding:18px}.side h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted)}.hint{color:var(--muted);font-size:13px;line-height:1.6}
+.score{font-size:44px;font-weight:800;line-height:1}.score small{font-size:16px;color:var(--muted)}
+.progress{height:10px;background:#0d1029;border-radius:99px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--good));transition:width .3s}
+.rules{display:grid;gap:8px;margin-top:14px}.rule{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}.rule b{color:var(--accent)}
+.rounds{display:grid;gap:8px;margin-top:14px}.round{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 10px}.round b{color:var(--text)}
+.chatpanel{display:flex;flex-direction:column;min-height:560px;overflow:hidden}.chathead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.sub{color:var(--muted);font-size:12.5px}.badge{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+#chat{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:13px;max-height:52vh}
+.msg{max-width:84%;padding:12px 15px;border-radius:16px;line-height:1.65;font-size:15px;white-space:pre-wrap;word-break:break-word}.msg .role{font-size:11.5px;font-weight:700;text-transform:uppercase;opacity:.75;margin-bottom:5px}
+.msg.ai{background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+.msg.user{background:linear-gradient(135deg,rgba(255,179,92,.3),rgba(255,94,138,.28));border:1px solid rgba(255,190,160,.35);border-bottom-right-radius:5px;align-self:flex-end}
+.msg.sys{align-self:center;border:1px dashed var(--line);color:var(--muted);font-size:13px;text-align:center}
+.typing{display:inline-flex;gap:5px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.1s infinite}.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.composer{border-top:1px solid var(--line);padding:14px 16px;background:rgba(11,16,32,.35)}label{display:block;font-size:13px;font-weight:700;margin:0 0 8px}label span{color:var(--muted);font-weight:500}
+.row{display:flex;gap:10px}.row input{width:190px}
+input,textarea{border-radius:13px;border:1px solid var(--line);background:#0d1029;color:var(--text);padding:12px 14px;font-size:15px;font-family:inherit}
+textarea{width:100%;min-height:62px;resize:vertical;margin-top:10px}
+.actions{display:flex;gap:10px;margin-top:11px;flex-wrap:wrap;align-items:center}.note{color:var(--muted);font-size:12.5px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:16px 10px 8px;line-height:1.7}
+@media(max-width:860px){main{grid-template-columns:1fr}#chat{max-height:46vh}.msg{max-width:94%}h1{font-size:22px}.row{flex-direction:column}.row input{width:100%}}
+</style></head><body><div class="wrap">
+<header><div class="logo">👑</div><div><h1>Estimation King<span class="zh">物理估算王</span></h1>
+<p class="tagline">Guess the unguessable. The AI judge scores your order of magnitude — and your reasoning.</p></div>
+<div class="spacer"></div><div class="status"><span class="dot" id="dot"></span><span id="statusText">Not connected</span></div>
+<button class="btn primary" id="connectBtn">Connect with Pollinations</button>
+<button class="btn ghost" id="disconnectBtn" hidden>Disconnect</button></header>
+
+<main>
+<aside class="panel side">
+<h2>Score</h2><div class="score"><span id="score">0</span><small> / 500</small></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="hint" id="progressText">Round 1 of 5</div>
+<h2 style="margin-top:18px">How the judge scores</h2>
+<div class="rules">
+<div class="rule"><span>Within ×1.5 of the truth</span><b>100</b></div>
+<div class="rule"><span>Within ×3</span><b>80</b></div>
+<div class="rule"><span>Within ×10 — right order of magnitude</span><b>60</b></div>
+<div class="rule"><span>Within ×100</span><b>30</b></div>
+<div class="rule"><span>Further out</span><b>10</b></div>
+</div>
+<p class="hint">No calculators, no searching — Fermi-style! Break the problem into pieces you know. 可以用中文写理由，裁判会用中文点评。</p>
+<div class="rounds" id="rounds"></div>
+</aside>
+
+<section class="panel chatpanel">
+<div class="chathead"><div class="avatar">⚖</div><div><b>The Judge</b><div class="sub" id="roundSub">Five rounds. Closest order of magnitude wins.</div></div>
+<span class="badge">deepseek-v4.1-flash · via Pollinations</span></div>
+<div id="chat" aria-live="polite"></div>
+<div class="composer">
+<label>Your estimate <span id="unitLabel"></span></label>
+<div class="row"><input id="guess" inputmode="decimal" placeholder="e.g. 5000"><span class="note" style="align-self:center">Scientific notation works too: 2.5e6</span></div>
+<textarea id="reason" placeholder="Why? Show your Fermi reasoning… 例如：教室长10米宽6米高3米，体积约180立方米，空气密度约1.3…"></textarea>
+<div class="actions"><button class="btn primary" id="submitBtn">Submit to the judge</button>
+<button class="btn" id="nextBtn" hidden>Next round →</button>
+<button class="btn ghost" id="restartBtn">New game</button>
+<span class="note" id="actionNote">Connect first — judging runs on your own Pollen balance.</span></div></div>
+</section></main>
+
+<footer>
+<a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener"><img alt="Made with pollinations.ai" height="24" src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"></a>
+<br>Your key stays in this tab (sessionStorage) and is only sent to gen.pollinations.ai. No personal data is collected.
+</footer></div>
+
+<script>
+"use strict";
+/* Pollinations BYOP config. Replace APP_KEY with the publishable key (pk_...)
+   created at https://enter.pollinations.ai for this app's URL.
+   A publishable key is safe in front-end code. NEVER put a secret key here. */
+const APP_KEY = "pk_REPLACE_ME";
+const MODEL = "deepseek/deepseek-v4.1-flash-1017";
+const API_URL = "https://gen.pollinations.ai/v1/chat/completions";
+const AUTHORIZE_URL = "https://enter.pollinations.ai/authorize";
+const KEY_STORAGE = "estimation-king:pollen-key";
+
+/* Preset, checked questions. The judge must use ONLY these true values. */
+const QUESTIONS = [
+ {icon:"🐘",q:"How heavy is a full-grown African elephant?",zh:"一头成年非洲象有多重？",unit:"kg",answer:5000,display:"about 5,000 kg (4,000–6,000 kg)",method:"Compare with things you know: a car is ~1,500 kg, a horse ~500 kg. An elephant is several horses / about three cars — a few thousand kilograms."},
+ {icon:"🏫",q:"How heavy is all the air inside a classroom?",zh:"一间教室里的空气有多重？",unit:"kg",answer:230,display:"about 230 kg",method:"Classroom ≈ 10 m × 6 m × 3 m = 180 m³. Air density ≈ 1.3 kg/m³, so 180 × 1.3 ≈ 230 kg — as heavy as three adults!"},
+ {icon:"💇",q:"How thick is a single human hair?",zh:"一根头发丝有多粗？",unit:"micrometres (µm)",answer:70,display:"about 70 µm (50–100 µm)",method:"Wrap hair around a pencil: ~15 turns cover 1 mm, so one hair ≈ 1/15 mm ≈ 70 µm."},
+ {icon:"🌕",q:"How far is the Moon from Earth?",zh:"月球离地球有多远？",unit:"km",answer:384400,display:"about 384,000 km",method:"Light takes ~1.3 s one way; 1.3 × 300,000 km/s ≈ 390,000 km. About 30 Earth diameters."},
+ {icon:"⚡",q:"How hot is a lightning bolt?",zh:"一道闪电有多热？",unit:"°C",answer:30000,display:"about 30,000 °C — hotter than the Sun's surface",method:"The Sun's surface is ~5,500 °C and lightning is several times hotter, in the tens of thousands of degrees."},
+ {icon:"🏊",q:"How much water is in an Olympic swimming pool?",zh:"一个标准游泳池有多少水？",unit:"litres",answer:2500000,display:"about 2.5 million litres",method:"50 m × 25 m × 2 m = 2,500 m³, and 1 m³ = 1,000 litres, so 2.5 million litres."},
+ {icon:"❤️",q:"How many times does your heart beat in one day?",zh:"你的心脏一天跳多少次？",unit:"beats",answer:100000,display:"about 100,000 beats",method:"~70 beats/min × 60 min × 24 h ≈ 100,800 — about a hundred thousand."},
+ {icon:"🍚",q:"How many grains of rice are in 1 kg of rice?",zh:"1千克大米有多少粒？",unit:"grains",answer:50000,display:"about 50,000 grains",method:"One grain ≈ 20 mg, so 1,000 g ÷ 0.02 g ≈ 50,000 grains."},
+ {icon:"☀️",q:"How wide is the Sun (its diameter)?",zh:"太阳的直径有多大？",unit:"km",answer:1390000,display:"about 1.39 million km",method:"About 109 Earth diameters; Earth is ~12,700 km across, so 109 × 12,700 ≈ 1.39 million km."},
+ {icon:"🗼",q:"How heavy is the Eiffel Tower?",zh:"埃菲尔铁塔有多重？",unit:"tonnes",answer:10100,display:"about 10,100 tonnes in total (7,300 t of iron)",method:"It is mostly air! The iron lattice alone is ~7,300 tonnes; with lifts and floors about 10,100 tonnes."},
+ {icon:"🧱",q:"How long is the Great Wall of China (all branches together)?",zh:"长城总长（所有支线合计）有多长？",unit:"km",answer:21200,display:"about 21,200 km (all branches)",method:"The famous Ming-dynasty main line is ~8,850 km; counting every branch from every dynasty gives ~21,196 km."},
+ {icon:"📱",q:"How heavy is a typical smartphone?",zh:"一部普通智能手机有多重？",unit:"grams",answer:200,display:"about 200 g",method:"About as heavy as a large apple or a mug of water — roughly 170–230 g for most phones."}
+];
+
+const $=id=>document.getElementById(id);
+const chatEl=$("chat"),guessEl=$("guess"),reasonEl=$("reason");
+let apiKey=sessionStorage.getItem(KEY_STORAGE)||"";
+let deck=[],round=0,score=0,busy=false,awaitingNext=false,results=[];
+
+(function captureKey(){
+  if(!location.hash||location.hash.length<2)return;
+  const p=new URLSearchParams(location.hash.slice(1));let found="";
+  for(const n of["api_key","key","token","access_token","sk","pollen_key"]){const v=p.get(n);if(v){found=v;break}}
+  if(!found)for(const v of p.values())if(/^sk_/.test(v)){found=v;break}
+  if(found){apiKey=found;sessionStorage.setItem(KEY_STORAGE,found)}
+  window.history.replaceState(null,"",location.pathname+location.search);
+})();
+
+function setUI(){
+  const on=!!apiKey;$("dot").classList.toggle("on",on);
+  $("statusText").textContent=on?"Connected — your Pollen, your game":"Not connected";
+  $("connectBtn").hidden=on;$("disconnectBtn").hidden=!on;
+  $("actionNote").textContent=on?"Judging is billed to your own Pollen balance.":"Connect first — judging runs on your own Pollen balance.";
+  updateButtons();
+}
+$("connectBtn").onclick=()=>{location.href=AUTHORIZE_URL+"?redirect_url="+encodeURIComponent(location.origin+location.pathname)+"&app_key="+encodeURIComponent(APP_KEY)};
+$("disconnectBtn").onclick=()=>{apiKey="";sessionStorage.removeItem(KEY_STORAGE);setUI();addMsg("sys","Disconnected. Key removed from this tab.")};
+
+function addMsg(kind,text){
+  const d=document.createElement("div");d.className="msg "+kind;
+  if(kind==="ai"||kind==="user"){const r=document.createElement("div");r.className="role";r.textContent=kind==="ai"?"The Judge":"You";d.appendChild(r)}
+  const b=document.createElement("div");b.textContent=text;d.appendChild(b);
+  chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;return b;
+}
+function addTyping(){const d=document.createElement("div");d.className="msg ai";d.id="typing";d.innerHTML='<div class="role">The Judge</div><span class="typing"><i></i><i></i><i></i></span>';chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight}
+function removeTyping(){const t=$("typing");if(t)t.remove()}
+function updateButtons(){$("submitBtn").disabled=busy||!apiKey||awaitingNext;$("nextBtn").hidden=!awaitingNext;$("nextBtn").disabled=busy}
+
+function pointsFor(guess,answer){
+  const ratio=Math.max(guess/answer,answer/guess);
+  if(ratio<=1.5)return 100;if(ratio<=3)return 80;if(ratio<=10)return 60;if(ratio<=100)return 30;return 10;
+}
+function fmt(n){return n>=1000?Math.round(n).toLocaleString("en-US"):String(Math.round(n*10)/10)}
+
+function renderSide(){
+  $("score").textContent=score;$("bar").style.width=(score/5)+"%";
+  $("progressText").textContent=round<5?`Round ${round+1} of 5`:"Game over";
+  $("rounds").innerHTML=results.map((r,i)=>`<div class="round">Round ${i+1} ${r.icon} <b>${r.points} pts</b> — you said ${fmt(r.guess)} ${r.unit}, truth ${r.display}</div>`).join("");
+}
+
+function newGame(){
+  deck=[...QUESTIONS].sort(()=>Math.random()-0.5).slice(0,5);
+  round=0;score=0;results=[];awaitingNext=false;chatEl.innerHTML="";
+  addMsg("ai","Welcome, challenger! Five rounds. I ask, you estimate — number plus reasoning. Closest order of magnitude takes the crown. 👑");
+  if(!apiKey)addMsg("sys","Connect with Pollinations (top right) to play. You approve a small Pollen budget; judging runs on your own balance.");
+  askRound();
+}
+function askRound(){
+  const item=deck[round];awaitingNext=false;guessEl.value="";reasonEl.value="";
+  $("unitLabel").textContent="— in "+item.unit;
+  $("roundSub").textContent=`Round ${round+1} of 5 · score ${score}`;
+  addMsg("ai",`Round ${round+1}: ${item.icon} ${item.q}\n${item.zh}\nGive your estimate in ${item.unit}, and tell me how you got it.`);
+  renderSide();setUI();guessEl.focus();
+}
+
+async function judge(item,guess,reason,points){
+  const ratio=Math.max(guess/item.answer,item.answer/guess);
+  const system=["You are the theatrical but fair AI judge in the game 'Estimation King'.",
+   "Reply in the same language as the player's reasoning (English or Chinese). Keep it under 130 words.",
+   "Use ONLY the [TRUTH] and [METHOD] given. Never invent a different true value.",
+   "Structure: 1) verdict on the estimate and the points already awarded, 2) comment on the player's reasoning — praise good Fermi steps, point out the weakest step, 3) reveal the truth and the neat estimation method, 4) one encouraging line."].join("\n");
+  const user=`[QUESTION] ${item.q} [TRUTH] ${item.display} [METHOD] ${item.method} [PLAYER ESTIMATE] ${guess} ${item.unit} [OFF BY] factor ${ratio.toFixed(2)} [POINTS AWARDED] ${points}/100 [PLAYER REASONING] ${reason||"(none given)"}`;
+  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+apiKey},
+    body:JSON.stringify({model:MODEL,messages:[{role:"system",content:system},{role:"user",content:user}],temperature:0.7})});
+  if(!res.ok)throw new Error("HTTP "+res.status+" — "+(await res.text()).slice(0,160));
+  const data=await res.json();const reply=data?.choices?.[0]?.message?.content?.trim();
+  if(!reply)throw new Error("Empty reply");
+  return reply;
+}
+
+$("submitBtn").onclick=async()=>{
+  if(busy||awaitingNext)return;
+  const item=deck[round];
+  const guess=parseFloat(String(guessEl.value).replace(/,/g,""));
+  if(!isFinite(guess)||guess<=0){addMsg("sys","Enter a positive number first — e.g. 5000 or 2.5e6.");guessEl.focus();return}
+  if(!apiKey){addMsg("sys","Please connect with Pollinations first.");return}
+  const reason=reasonEl.value.trim();
+  const points=pointsFor(guess,item.answer);
+  addMsg("user",`${fmt(guess)} ${item.unit}${reason?"\n"+reason:""}`);
+  busy=true;updateButtons();addTyping();
+  try{
+    const reply=await judge(item,guess,reason,points);
+    removeTyping();addMsg("ai",reply);
+    score+=points;results.push({icon:item.icon,guess,unit:item.unit,display:item.display,points});
+    awaitingNext=true;renderSide();
+    $("nextBtn").textContent=round===4?"See final verdict →":"Next round →";
+  }catch(e){
+    removeTyping();addMsg("sys","The judge could not answer ("+e.message+"). Your estimate was not scored — check balance/connection and submit again.");
+  }finally{busy=false;updateButtons()}
+};
+$("nextBtn").onclick=()=>{
+  if(busy)return;
+  if(round<4){round++;askRound()}
+  else{
+    awaitingNext=false;round=5;renderSide();setUI();
+    const title=score>=420?"👑 Estimation King!":score>=320?"🏅 Order-of-Magnitude Master":score>=220?"🎯 Sharp Estimator":score>=120?"🌱 Fermi Apprentice":"🧭 Brave Guesser";
+    addMsg("ai",`Final score: ${score} / 500 — ${title}\nEstimation is a superpower: break big unknowns into pieces you know, and the answer is never far away. Press New game for five fresh questions.`);
+    $("roundSub").textContent="Game over · final score "+score+" / 500";
+  }
+};
+$("restartBtn").onclick=()=>{if(!busy)newGame()};
+reasonEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("submitBtn").click()});
+
+function demo(){
+  deck=[QUESTIONS[1],QUESTIONS[0],QUESTIONS[5],QUESTIONS[6],QUESTIONS[3]];
+  round=0;score=80;results=[{icon:"🏫",guess:180,unit:"kg",display:"about 230 kg",points:80}];
+  chatEl.innerHTML="";awaitingNext=true;
+  addMsg("ai","Round 1: 🏫 How heavy is all the air inside a classroom?\n一间教室里的空气有多重？\nGive your estimate in kg, and tell me how you got it.");
+  addMsg("user","180 kg\n教室约10×6×3=180立方米，空气密度大约1千克每立方米，所以约180千克。");
+  addMsg("ai","好估算！80 分。你的拆解很漂亮：先算体积 180 m³，再乘空气密度——只是密度其实约 1.3 kg/m³，所以真实值约 230 kg，和三个成年人一样重！数量级完全正确，下一题继续。");
+  $("unitLabel").textContent="— in kg";$("roundSub").textContent="Round 1 of 5 · score 80";
+  $("nextBtn").textContent="Next round →";renderSide();setUI();
+}
+setUI();
+if(new URLSearchParams(location.search).has("demo"))demo();else newGame();
+</script></body></html>
